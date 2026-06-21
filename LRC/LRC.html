@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LRC Timestamp Tool</title>
+
+<style>
+    body {
+        background: #000;
+        color: #fff;
+        font-family: monospace;
+        text-align: center;
+        padding: 20px;
+    }
+
+    button {
+        margin: 5px;
+        padding: 10px 12px;
+        cursor: pointer;
+    }
+
+    #current {
+        font-size: 2rem;
+        margin: 20px;
+        min-height: 60px;
+    }
+
+    pre {
+        text-align: left;
+        display: inline-block;
+        border: 1px solid #fff;
+        padding: 10px;
+        min-width: 600px;
+        min-height: 200px;
+    }
+</style>
+</head>
+
+<body>
+
+<h2>🎵 LRC Timestamp Recorder</h2>
+
+<audio id="audio">
+    <source src="videoplayback.m4a" type="audio/mp4">
+</audio>
+
+<br>
+
+<!-- Controls -->
+<button onclick="togglePlay()">▶ / ⏸</button>
+<button onclick="skip(-5)">⏪ -5s</button>
+<button onclick="skip(5)">⏩ +5s</button>
+
+<button onclick="setSpeed(0.5)">0.5x</button>
+<button onclick="setSpeed(1)">1x</button>
+<button onclick="setSpeed(1.25)">1.25x</button>
+<button onclick="setSpeed(1.5)">1.5x</button>
+<button onclick="setSpeed(2)">2x</button>
+
+<button onclick="undo()">❌ MISS</button>
+
+<h3>Press SPACE to record timestamp</h3>
+
+<div id="current"></div>
+<pre id="output"></pre>
+
+<script>
+
+const lyrics = [
+            "Don't wanna know",
+            "What kind of dress you're wearing tonight",
+            "If he's holding onto you so tight",
+            "The way I did before",
+            "I overdosed",
+            "Should've known your love was a game",
+            "Now I can't get you out of my brain",
+            "Oh, it's such a shame",
+];
+
+let index = 0;
+let results = [];
+
+const audio = document.getElementById("audio");
+const current = document.getElementById("current");
+const output = document.getElementById("output");
+
+current.textContent = lyrics[index];
+
+function updateUI() {
+    output.textContent = results
+        .map(r => `[${(r.time/1000).toFixed(2)}] ${r.text}`)
+        .join("\n");
+}
+
+function togglePlay() {
+    audio.paused ? audio.play() : audio.pause();
+}
+
+function skip(sec) {
+    audio.currentTime = Math.max(0, audio.currentTime + sec);
+}
+
+function setSpeed(speed) {
+    audio.playbackRate = speed;
+}
+
+function undo() {
+    if (results.length === 0) return;
+
+    results.pop();
+    index--;
+
+    if (index < 0) index = 0;
+
+    current.textContent = lyrics[index] || "DONE ✔";
+
+    updateUI();
+}
+
+// SPACE = record timestamp
+document.addEventListener("keydown", (e) => {
+
+    if (e.code === "Space") {
+        e.preventDefault();
+
+        if (index >= lyrics.length) return;
+
+        const time = Math.round(audio.currentTime * 1000);
+
+        results.push({
+            text: lyrics[index],
+            time
+        });
+
+        index++;
+
+        current.textContent = lyrics[index] || "DONE ✔";
+
+        updateUI();
+    }
+});
+
+</script>
+
+</body>
+</html>
